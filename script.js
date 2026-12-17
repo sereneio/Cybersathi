@@ -295,7 +295,7 @@ $("auth-form").addEventListener("submit", async (event) => {
 initAuth();
 
 // --- Tab navigation ---
-const tabButtons = document.querySelectorAll(".tab-btn");
+const tabButtons = document.querySelectorAll("#app-shell .tabs .tab-btn");
 const tabPanels = document.querySelectorAll('[role="tabpanel"]');
 
 tabButtons.forEach((btn) => {
