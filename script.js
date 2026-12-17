@@ -91,6 +91,209 @@ const CASES = {
 
 const $ = (id) => document.getElementById(id);
 
+// --- Supabase Authentication ---
+let authMode = "login";
+let supabaseClient = null;
+
+function isSupabaseConfigured() {
+  const cfg = window.SUPABASE_CONFIG || {};
+  return Boolean(
+    window.supabase &&
+      typeof window.supabase.createClient === "function" &&
+      cfg.url &&
+      cfg.anonKey &&
+      !cfg.url.includes("YOUR_SUPABASE_URL") &&
+      !cfg.anonKey.includes("YOUR_SUPABASE_ANON_KEY")
+  );
+}
+
+function setAuthStatus(message, level = "risk-medium") {
+  const el = $("auth-status");
+  if (!message) {
+    el.hidden = true;
+    el.textContent = "";
+    return;
+  }
+  el.className = `tool-output ${level}`;
+  el.textContent = message;
+  el.hidden = false;
+}
+
+function setAuthMode(mode) {
+  authMode = mode;
+  const isSignup = mode === "signup";
+  $("auth-tab-login").setAttribute("aria-selected", String(!isSignup));
+  $("auth-tab-signup").setAttribute("aria-selected", String(isSignup));
+  $("auth-name-wrap").hidden = !isSignup;
+  $("auth-heading").textContent = isSignup ? "Create your CyberSathi account" : "Sign in to CyberSathi";
+  $("auth-submit").textContent = isSignup ? "Sign Up" : "Log In";
+  $("auth-password").setAttribute("autocomplete", isSignup ? "new-password" : "current-password");
+  setAuthStatus("");
+}
+
+function showDashboardForUser(user) {
+  $("auth-section").hidden = true;
+  $("app-shell").hidden = false;
+  $("guest-bar").hidden = true;
+  $("auth-user-bar").hidden = false;
+
+  const displayName = user.user_metadata?.full_name?.trim() || user.email || "Authenticated User";
+  $("user-badge").textContent = displayName;
+
+  if (user.user_metadata?.full_name && !$("name").value.trim()) {
+    $("name").value = user.user_metadata.full_name.trim();
+  }
+}
+
+function showGuestDashboard() {
+  $("auth-section").hidden = true;
+  $("app-shell").hidden = false;
+  $("auth-user-bar").hidden = true;
+  $("guest-bar").hidden = false;
+}
+
+function showAuthGate() {
+  $("app-shell").hidden = true;
+  $("auth-user-bar").hidden = true;
+  $("guest-bar").hidden = true;
+  $("auth-section").hidden = false;
+}
+
+async function initAuth() {
+  if (!isSupabaseConfigured()) {
+    $("supabase-setup-note").hidden = false;
+    showAuthGate();
+    return;
+  }
+
+  $("supabase-setup-note").hidden = true;
+  const { url, anonKey } = window.SUPABASE_CONFIG;
+  supabaseClient = window.supabase.createClient(url, anonKey);
+
+  try {
+    const { data, error } = await supabaseClient.auth.getSession();
+    if (!error && data?.session?.user) {
+      showDashboardForUser(data.session.user);
+    } else {
+      showAuthGate();
+    }
+  } catch {
+    showAuthGate();
+  }
+
+  supabaseClient.auth.onAuthStateChange((_event, session) => {
+    if (session?.user) {
+      showDashboardForUser(session.user);
+    } else if ($("guest-bar").hidden) {
+      showAuthGate();
+    }
+  });
+}
+
+$("auth-tab-login").addEventListener("click", () => setAuthMode("login"));
+$("auth-tab-signup").addEventListener("click", () => setAuthMode("signup"));
+
+$("auth-pw-toggle").addEventListener("click", () => {
+  const pwInput = $("auth-password");
+  const isHidden = pwInput.type === "password";
+  pwInput.type = isHidden ? "text" : "password";
+  $("auth-pw-toggle").textContent = isHidden ? "Hide" : "Show";
+  $("auth-pw-toggle").setAttribute("aria-pressed", String(isHidden));
+});
+
+$("guest-btn").addEventListener("click", () => {
+  setAuthStatus("");
+  showGuestDashboard();
+});
+
+$("open-auth-btn").addEventListener("click", () => {
+  setAuthMode("login");
+  showAuthGate();
+});
+
+$("logout-btn").addEventListener("click", async () => {
+  if (supabaseClient) {
+    await supabaseClient.auth.signOut();
+  }
+  $("auth-password").value = "";
+  showAuthGate();
+  setAuthStatus("You have signed out safely.", "risk-low");
+});
+
+$("auth-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  setAuthStatus("");
+
+  if (!supabaseClient) {
+    setAuthStatus(
+      "Supabase is not configured yet. Add your Project URL and Anon Key in supabase-config.js, or use Guest Mode below.",
+      "risk-high"
+    );
+    return;
+  }
+
+  const email = $("auth-email").value.trim();
+  const password = $("auth-password").value;
+  const fullName = $("auth-name").value.trim();
+
+  if (!email || !email.includes("@")) {
+    setAuthStatus("Please enter a valid email address.", "risk-medium");
+    return;
+  }
+  if (password.length < 6) {
+    setAuthStatus("Password must be at least 6 characters long.", "risk-medium");
+    return;
+  }
+
+  const submitBtn = $("auth-submit");
+  const originalLabel = submitBtn.textContent;
+  submitBtn.disabled = true;
+  submitBtn.textContent = authMode === "signup" ? "Creating account..." : "Signing in...";
+
+  try {
+    if (authMode === "signup") {
+      const { data, error } = await supabaseClient.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { full_name: fullName || undefined }
+        }
+      });
+
+      if (error) {
+        setAuthStatus(error.message, "risk-high");
+      } else if (data?.session?.user) {
+        setAuthStatus("Account created! Signing you in...", "risk-low");
+        showDashboardForUser(data.session.user);
+      } else {
+        setAuthStatus(
+          "Account created! Check your email inbox for a verification link, then log in.",
+          "risk-low"
+        );
+        setAuthMode("login");
+      }
+    } else {
+      const { data, error } = await supabaseClient.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if (error) {
+        setAuthStatus(error.message, "risk-high");
+      } else if (data?.session?.user) {
+        showDashboardForUser(data.session.user);
+      }
+    }
+  } catch {
+    setAuthStatus("Network error connecting to Supabase. Please check your connection and try again.", "risk-high");
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = originalLabel;
+  }
+});
+
+initAuth();
+
 // --- Tab navigation ---
 const tabButtons = document.querySelectorAll(".tab-btn");
 const tabPanels = document.querySelectorAll('[role="tabpanel"]');
@@ -402,11 +605,11 @@ $("pw-input").addEventListener("input", () => {
   }
 
   const levels = [
-    { min: 0, text: "Very Weak", pct: "20%", color: "#c81e3a" },
-    { min: 2, text: "Weak", pct: "40%", color: "#dc2626" },
-    { min: 3, text: "Fair", pct: "60%", color: "#d97706" },
-    { min: 4, text: "Good", pct: "80%", color: "#2563eb" },
-    { min: 5, text: "Strong", pct: "100%", color: "#15803d" }
+    { min: 0, text: "Very Weak", pct: "20%", color: "#f43f5e" },
+    { min: 2, text: "Weak", pct: "40%", color: "#fb7185" },
+    { min: 3, text: "Fair", pct: "60%", color: "#f59e0b" },
+    { min: 4, text: "Good", pct: "80%", color: "#22d3ee" },
+    { min: 5, text: "Strong", pct: "100%", color: "#10b981" }
   ];
 
   let current = levels[0];

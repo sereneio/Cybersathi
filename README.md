@@ -1,12 +1,17 @@
-# Cyber Help Desk — Basic Cybersecurity Project
+# CyberSathi — Cyber Help Desk
 
-A beginner-friendly, **100% client-side** cybersecurity awareness and incident-response web project built with plain HTML, CSS, and JavaScript.
+A cybersecurity awareness, authentication, and incident-response web project built with HTML, CSS, JavaScript, and **Supabase Auth**.
 
-> **Disclaimer:** This is a **basic student cybersecurity project** for awareness and educational demonstration. It is **not** an official government portal. Nothing typed into the browser is saved, logged, or sent to any server.
+**Live Website:** [https://sereneio.github.io/Cybersathi/](https://sereneio.github.io/Cybersathi/)
+
+> **Disclaimer:** This is a **basic student cybersecurity project** for awareness and educational demonstration. It is **not** an official government portal. Authentication is powered by Supabase Auth; incident checklists, link scans, password checks, and complaint drafts run locally in your browser.
 
 ## Features
 
-1. **Incident Help Desk (Step-by-Step Response)**
+1. **User Authentication (Supabase Auth Backend)**
+   - **Sign Up & Log In** with email, password, and full name (`user_metadata`).
+   - Persistent user session handling, password visibility toggle, sign-out flow, and an emergency **Guest Mode** bypass.
+2. **Incident Help Desk (Step-by-Step Response)**
    - Guides users through 6 common cyber incidents:
      - Money lost through UPI or bank
      - Social media or email hacked
@@ -17,31 +22,32 @@ A beginner-friendly, **100% client-side** cybersecurity awareness and incident-r
    - Interactive **evidence checklist** with a live saved-items counter.
    - **Complaint draft generator** formatted for reporting at [cybercrime.gov.in](https://cybercrime.gov.in), with **Copy**, **Download (.txt)**, and **Print / Save PDF** options.
    - Quick emergency call links for India's Cyber Crime Helpline (**1930**) and Emergency (**112**).
-
-2. **Basic Security Checks (Client-Side)**
+3. **Basic Security Checks (Client-Side)**
    - **Suspicious Link & Scam Message Checker:** Scans URLs and text locally for common phishing indicators (unencrypted `http://`, raw IP addresses, `@` URL masking, URL shorteners, high-risk TLDs, urgency/OTP/KYC keywords, and homograph characters).
    - **Password Strength Checker:** Evaluates password length, character mix, and common weak patterns without storing or transmitting any input.
-
-3. **Cyber Safety Basics**
+4. **Cyber Safety Basics**
    - Concise beginner guide covering OTP/PIN safety, phishing detection, 2FA + strong passphrases, and evidence preservation.
 
 ## Project Structure
 
 ```text
 cyber-help-desk/
-├── index.html   # Page structure, tabs, incident helper, and security tools
-├── styles.css   # Responsive light/dark theme and print-ready draft styles
-├── script.js    # Incident workflows, draft export, URL scanner, password checker
-└── README.md    # Project overview and usage instructions
+├── index.html          # Auth screen, dashboard tabs, incident helper, and security tools
+├── styles.css          # Cyber Dark Neon theme and print-ready draft styles
+├── supabase-config.js  # Supabase Project URL and Publishable/Anon Key configuration
+├── script.js           # Supabase Auth, incident workflows, URL scanner, password checker
+└── README.md           # Project overview and setup instructions
 ```
 
-## How to Run
+## Connecting Your Supabase Backend
 
-No installation, database, or build tools required:
-
-1. Open `index.html` directly in any modern web browser (Chrome, Edge, Firefox).
-2. Or serve it locally using VS Code Live Server / Python:
-   ```powershell
-   python -m http.server 8000
+1. Create a free project at [supabase.com](https://supabase.com).
+2. In your Supabase Dashboard, open **Project Settings → API** (or **Data API / API Keys**) and copy your **Project URL** and **Publishable / Anon Key** (never use the `service_role` secret key in frontend code).
+3. Paste them into `supabase-config.js`:
+   ```js
+   window.SUPABASE_CONFIG = {
+     url: "https://YOUR_PROJECT_REF.supabase.co",
+     anonKey: "YOUR_SUPABASE_ANON_KEY"
+   };
    ```
-   Then open `http://localhost:8000` in your browser.
+4. Under **Authentication → URL Configuration** in Supabase, add `https://sereneio.github.io/Cybersathi/` to **Site URL** / **Redirect URLs**. *(Optional for demos: under **Authentication → Providers → Email**, disable "Confirm email" if you want instant sign-up without email verification.)*
