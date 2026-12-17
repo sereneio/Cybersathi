@@ -1,0 +1,313 @@
+:root {
+  --bg: #eef4ff;
+  --card: #ffffff;
+  --ink: #14213d;
+  --muted: #4b5c80;
+  --line: #c7d6f5;
+  --blue: #1d4ed8;
+  --blue-soft: #dbeafe;
+  --red: #c81e3a;
+  --amber: #b45309;
+  --green: #15803d;
+  --sun: #ffd43b;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f172a;
+    --card: #1b2540;
+    --ink: #eef2ff;
+    --muted: #b4c2e4;
+    --line: #34436b;
+    --blue-soft: #1e3a8a;
+    color-scheme: dark;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.55 "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+main {
+  max-width: 800px;
+  margin: auto;
+  padding: 20px;
+}
+
+header {
+  background: var(--blue);
+  color: #ffffff;
+  border-radius: 16px;
+  padding: 22px;
+  border-bottom: 8px solid var(--sun);
+}
+
+.badge {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 2rem;
+}
+
+h2 {
+  font-size: 1.2rem;
+  margin: 26px 0 10px;
+}
+
+h3 {
+  font-size: 1.05rem;
+  margin: 14px 0 6px;
+}
+
+.subtitle {
+  margin: 6px 0 0;
+}
+
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.call {
+  display: inline-block;
+  background: var(--red);
+  color: #ffffff;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.emergency-alt {
+  background: #14213d;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.tab-btn {
+  flex: 1 1 180px;
+}
+
+.tab-btn[aria-selected="true"] {
+  background: var(--blue);
+  color: #ffffff;
+  border-color: var(--blue);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+}
+
+.info-grid {
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: var(--ink);
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  padding: 11px;
+}
+
+button {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+button:hover {
+  border-color: var(--blue);
+}
+
+button[aria-pressed="true"]:not(#pw-toggle),
+.go {
+  background: var(--blue);
+  color: #ffffff;
+  border-color: var(--blue);
+}
+
+label {
+  display: block;
+  margin: 10px 0;
+  font-weight: 600;
+}
+
+input,
+textarea {
+  width: 100%;
+  margin-top: 5px;
+  font-weight: 400;
+}
+
+.box {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 6px 18px 14px;
+}
+
+.form-box {
+  padding-top: 12px;
+}
+
+li {
+  margin: 6px 0;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.check input {
+  width: auto;
+  margin: 0;
+}
+
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.pw-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 5px;
+}
+
+.pw-row input {
+  margin-top: 0;
+  flex: 1;
+}
+
+.meter-track {
+  height: 10px;
+  background: var(--line);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 12px;
+}
+
+.meter-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--red);
+  transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.status-text {
+  font-weight: 600;
+  margin: 10px 0 4px;
+}
+
+.muted {
+  color: var(--muted);
+  margin: 4px 0 10px;
+}
+
+.tool-output {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.risk-high {
+  border-left: 6px solid var(--red);
+}
+
+.risk-medium {
+  border-left: 6px solid var(--amber);
+}
+
+.risk-low {
+  border-left: 6px solid var(--green);
+}
+
+.tips-list {
+  margin: 8px 0 0;
+  padding-left: 20px;
+}
+
+.portal-note,
+footer {
+  margin-top: 18px;
+}
+
+a {
+  color: var(--blue);
+}
+
+@media (prefers-color-scheme: dark) {
+  a {
+    color: #93c5fd;
+  }
+}
+
+@media print {
+  header,
+  .tabs,
+  #types,
+  h2,
+  .btn-row,
+  .portal-note,
+  footer,
+  #panel-help > #result > .box:not(.form-box),
+  #count,
+  .form-box > label {
+    display: none !important;
+  }
+
+  body,
+  .box {
+    background: #ffffff !important;
+    color: #000000 !important;
+    border: none !important;
+  }
+
+  #draft-wrap,
+  #draft {
+    display: block !important;
+    border: none !important;
+    width: 100% !important;
+    padding: 0 !important;
+  }
+}

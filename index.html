@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cyber Help Desk — Basic Cybersecurity Project</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="badge">Basic Cybersecurity Project • Student Awareness Tool</div>
+      <h1>Cyber Help Desk</h1>
+      <p class="subtitle">
+        Something went wrong online? Pick what happened, follow the response steps, check suspicious links or passwords, and generate a complaint draft.
+      </p>
+      <div class="header-actions">
+        <a class="call" href="tel:1930">Lost money? Call 1930 now</a>
+        <a class="call emergency-alt" href="tel:112">Immediate danger? Call 112</a>
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="Project sections" role="tablist">
+      <button class="tab-btn" role="tab" aria-selected="true" aria-controls="panel-help" id="tab-help" data-tab="panel-help">
+        1. Incident Help Desk
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-tools" id="tab-tools" data-tab="panel-tools">
+        2. Basic Security Checks
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-learn" id="tab-learn" data-tab="panel-learn">
+        3. Cyber Safety Basics
+      </button>
+    </nav>
+
+    <!-- Panel 1: Incident Help Desk (expanded from user's base code) -->
+    <section id="panel-help" role="tabpanel" aria-labelledby="tab-help">
+      <h2>What happened?</h2>
+      <div class="grid" id="types"></div>
+
+      <div id="result" hidden>
+        <h2>Do this now</h2>
+        <div class="box"><ol id="steps"></ol></div>
+
+        <h2>Save this evidence</h2>
+        <div class="box" id="evidence"></div>
+        <p id="count" class="status-text" aria-live="polite"></p>
+
+        <h2>Make your complaint draft</h2>
+        <div class="box form-box">
+          <label for="name">Your name
+            <input id="name" autocomplete="name" placeholder="e.g. Aarav Sharma">
+          </label>
+          <label for="when">Date and time of incident
+            <input id="when" placeholder="e.g. 16 December 2026, 4:30 pm">
+          </label>
+          <label for="amount">Amount lost, if any (₹)
+            <input id="amount" inputmode="decimal" placeholder="e.g. 5000 (leave blank if none)">
+          </label>
+          <label for="ref">Transaction ID, profile link or phone number involved
+            <input id="ref" placeholder="e.g. UTR 123456789012 or @fake_account">
+          </label>
+          <label for="story">What happened, in your own words
+            <textarea id="story" rows="3" placeholder="Briefly describe how the incident happened..."></textarea>
+          </label>
+
+          <div class="btn-row">
+            <button class="go" id="make" type="button">Create draft</button>
+            <button id="clear-form" type="button">Clear form</button>
+          </div>
+
+          <div id="draft-wrap" hidden>
+            <label for="draft">Generated Complaint Draft
+              <textarea id="draft" rows="14" aria-label="Complaint draft"></textarea>
+            </label>
+            <div class="btn-row">
+              <button id="copy" type="button">Copy draft</button>
+              <button id="download" type="button">Download (.txt)</button>
+              <button id="print-draft" type="button">Print / Save PDF</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="portal-note">
+          File it at <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer">cybercrime.gov.in</a>. Check every detail before sending.
+        </p>
+      </div>
+    </section>
+
+    <!-- Panel 2: Basic Client-Side Security Checks -->
+    <section id="panel-tools" role="tabpanel" aria-labelledby="tab-tools" hidden>
+      <h2>Suspicious Link &amp; Scam Message Checker</h2>
+      <div class="box form-box">
+        <p class="muted">
+          Paste a link or suspicious SMS/WhatsApp message to scan for common phishing and scam red flags (runs 100% locally in your browser).
+        </p>
+        <label for="scan-input">URL or message text
+          <textarea id="scan-input" rows="3" placeholder="e.g. http://192.168.1.10/kyc-update or 'Your bank account is blocked, click bit.ly/... to verify OTP'"></textarea>
+        </label>
+        <div class="btn-row">
+          <button class="go" id="scan-btn" type="button">Check for red flags</button>
+          <button id="scan-sample" type="button">Try sample scam</button>
+        </div>
+        <div id="scan-output" class="tool-output" aria-live="polite" hidden></div>
+      </div>
+
+      <h2>Password Strength Checker</h2>
+      <div class="box form-box">
+        <p class="muted">
+          Test how strong a password is using basic length, character variety, and common-pattern checks. Do not enter your real banking PIN here.
+        </p>
+        <label for="pw-input">Enter a test password
+          <div class="pw-row">
+            <input id="pw-input" type="password" autocomplete="new-password" placeholder="Type a sample password...">
+            <button id="pw-toggle" type="button" aria-pressed="false">Show</button>
+          </div>
+        </label>
+        <div class="meter-track" aria-hidden="true">
+          <div class="meter-fill" id="pw-meter"></div>
+        </div>
+        <p id="pw-label" class="status-text" aria-live="polite">Strength: Waiting for input</p>
+        <ul id="pw-tips" class="tips-list"></ul>
+      </div>
+    </section>
+
+    <!-- Panel 3: Basic Cybersecurity Concepts -->
+    <section id="panel-learn" role="tabpanel" aria-labelledby="tab-learn" hidden>
+      <h2>Core Cybersecurity Basics</h2>
+      <div class="grid info-grid">
+        <article class="box">
+          <h3>1. Never Share OTPs or PINs</h3>
+          <p>Banks, police, and customer care never ask for your OTP, UPI PIN, or remote screen-sharing apps to "refund" or "verify" money.</p>
+        </article>
+        <article class="box">
+          <h3>2. Spot Phishing Links</h3>
+          <p>Check the exact domain name before logging in. Scammers use misspelled domains, urgent threats ("account blocked today"), and shortened links.</p>
+        </article>
+        <article class="box">
+          <h3>3. Strong Passwords + 2FA</h3>
+          <p>Use a unique passphrase (12+ characters) for every important account and enable Two-Factor Authentication (2FA) on email, UPI, and social media.</p>
+        </article>
+        <article class="box">
+          <h3>4. Act Fast &amp; Save Evidence</h3>
+          <p>In financial fraud, reporting within the first golden hours on <strong>1930</strong> and <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer">cybercrime.gov.in</a> helps freeze fraudulent transfers.</p>
+        </article>
+      </div>
+    </section>
+
+    <footer>
+      <p>
+        <small>
+          <strong>Basic Cybersecurity Student Project</strong> — Educational awareness tool only, not an official government service. Everything runs locally in your browser; nothing you type is saved or sent anywhere.
+        </small>
+      </p>
+    </footer>
+  </main>
+</body>
+</html>
