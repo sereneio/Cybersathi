@@ -256,6 +256,7 @@ $("auth-form").addEventListener("submit", async (event) => {
         email,
         password,
         options: {
+          emailRedirectTo: window.location.origin + window.location.pathname,
           data: { full_name: fullName || undefined }
         }
       });

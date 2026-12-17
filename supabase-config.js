@@ -1,6 +1,5 @@
-// Replace these two values with your own Supabase project credentials:
-// Dashboard -> Project Settings -> API (or Data API / API Keys)
+// Connected to Supabase project: cybersathi (ap-south-1)
 window.SUPABASE_CONFIG = {
-  url: "YOUR_SUPABASE_URL",
-  anonKey: "YOUR_SUPABASE_ANON_KEY"
+  url: "https://nhtyqtdvbwzcyiccfkys.supabase.co",
+  anonKey: "sb_publishable_5E4GxXXbuhXQMBi1Pq8mJg_sTMbzC87"
 };
